@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070913">
+  <title>CodeBloom — Natural Lily Sanctuary</title>
+  <style>
+    /* -------------------- 1. PAGE & ATMOSPHERE -------------------- */
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: #fff5fa;
+      background: #060812;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* -------------------- 2. HEADER & CONTROLS -------------------- */
+    .intro {
+      position: absolute;
+      z-index: 10;
+      top: clamp(18px, 4vh, 42px);
+      left: 16px;
+      right: 16px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 4.6vw, 3.35rem);
+      line-height: 1.12;
+      font-weight: 500;
+      font-style: italic;
+      text-shadow: 0 2px 24px rgba(10, 6, 20, .85), 0 0 22px rgba(255, 110, 175, .45);
+    }
+    .intro h1 span { color: #ff82b8; }
+    .intro p {
+      margin: 8px 0 0;
+      color: #e4cad8;
+      font: 500 clamp(.7rem, 1.4vw, .85rem)/1.4 Arial, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .8);
+    }
+
+    .controls {
+      position: absolute;
+      z-index: 10;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+    .controls button {
+      border: 1px solid rgba(255, 190, 220, .5);
+      border-radius: 999px;
+      padding: 10px 20px;
+      color: #fff;
+      background: rgba(26, 12, 28, .72);
+      font: 600 .84rem Arial, sans-serif;
+      letter-spacing: .04em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background .25s, transform .25s, box-shadow .25s;
+    }
+    .controls button:hover {
+      background: rgba(145, 32, 84, .85);
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(255, 92, 158, .4);
+    }
+    .hint {
+      color: rgba(255, 232, 243, .75);
+      font: .75rem Arial, sans-serif;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+    }
+
+    /* -------------------- 3. FULL-BLEED SCENE -------------------- */
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+    svg#garden {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* -------------------- 4. BOTANICAL MOTION -------------------- */
+    .stem-group {
+      transform-origin: 400px 680px;
+      animation: stemBreeze 7s ease-in-out infinite alternate;
+    }
+    .stem {
+      fill: none;
+      stroke: url(#stemGradient);
+      stroke-linecap: round;
+    }
+    .stem-highlight {
+      fill: none;
+      stroke: rgba(196, 235, 148, .38);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .leaf-wrap {
+      transform-box: fill-box;
+      animation: leafSway 4.6s ease-in-out infinite alternate;
+    }
+    .leaf-wrap.l1 { transform-origin: 95% 85%; animation-duration: 4.4s; }
+    .leaf-wrap.l2 { transform-origin: 5% 85%;  animation-duration: 5.1s; animation-delay: -1.4s; }
+    .leaf-wrap.l3 { transform-origin: 95% 80%; animation-duration: 4.8s; animation-delay: -2.6s; }
+    .leaf-wrap.l4 { transform-origin: 5% 80%;  animation-duration: 5.4s; animation-delay: -0.8s; }
+    .leaf-wrap.l5 { transform-origin: 90% 85%; animation-duration: 4.2s; animation-delay: -3.1s; }
+
+    .leaf {
+      fill: url(#leafGradient);
+      stroke: #689f52;
+      stroke-width: 1.2;
+    }
+    .leaf-gloss {
+      fill: url(#leafGloss);
+      pointer-events: none;
+    }
+    .leaf-vein {
+      fill: none;
+      stroke: rgba(214, 240, 158, .55);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+    }
+
+    .flower-sway {
+      transform-origin: 0px 0px;
+      animation: flowerSway 5.6s ease-in-out infinite alternate;
+      cursor: pointer;
+    }
+    .flower-sway.middle { animation-delay: -1.9s; animation-duration: 6.1s; }
+    .flower-sway.bottom { animation-delay: -3.4s; animation-duration: 5.2s; }
+
+    .petal {
+      transform-origin: 0px 0px;
+      animation: bloom 1.9s cubic-bezier(.18, .86, .24, 1) both;
+    }
+    .petal-wrap:nth-child(1) .petal { animation-delay: .00s; }
+    .petal-wrap:nth-child(2) .petal { animation-delay: .07s; }
+    .petal-wrap:nth-child(3) .petal { animation-delay: .14s; }
+    .petal-wrap:nth-child(4) .petal { animation-delay: .21s; }
+    .petal-wrap:nth-child(5) .petal { animation-delay: .28s; }
+    .petal-wrap:nth-child(6) .petal { animation-delay: .35s; }
+
+    .petal-base-outer {
+      fill: url(#petalOuterGrad);
+      stroke: rgba(255, 198, 224, .75);
+      stroke-width: 1;
+    }
+    .petal-base-inner {
+      fill: url(#petalInnerGrad);
+      stroke: rgba(255, 214, 233, .85);
+      stroke-width: 1.1;
+    }
+    .petal-gloss {
+      fill: url(#petalGlossGrad);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    .petal-fibers {
+      fill: none;
+      stroke: rgba(255, 220, 236, .34);
+      stroke-width: .75;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+    .petal-cilia {
+      fill: none;
+      stroke: rgba(255, 225, 238, .62);
+      stroke-width: .75;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+    .petal-midrib {
+      fill: none;
+      stroke: url(#midribGrad);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+    .petal-spots {
+      fill: #5c062a;
+      opacity: .84;
+      pointer-events: none;
+    }
+
+    .stamen-group {
+      transform-origin: 0px 0px;
+      animation: stamenBreathe 3.8s ease-in-out infinite alternate;
+    }
+    .stamen {
+      fill: none;
+      stroke: url(#stamenGrad);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+    }
+    .pistil {
+      fill: none;
+      stroke: #9bc952;
+      stroke-width: 3.1;
+      stroke-linecap: round;
+    }
+    .anther {
+      fill: url(#antherGrad);
+      stroke: #ffd573;
+      stroke-width: .7;
+    }
+    .pollen-dust {
+      fill: #ffe89e;
+      opacity: .92;
+    }
+
+    .bud-wrap {
+      transform-origin: 0px 0px;
+      animation: budBreath 3.4s ease-in-out infinite alternate;
+    }
+    .bud {
+      fill: url(#budGradient);
+      stroke: #c4b868;
+      stroke-width: 1.3;
+    }
+
+    .meadow-blade {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: grassSway 4.5s ease-in-out infinite alternate;
+    }
+    .firefly {
+      fill: #ffe9a8;
+      filter: url(#fireflyGlow);
+      animation: fireflyFloat 4s ease-in-out infinite alternate;
+    }
+
+    /* -------------------- 5. KEYFRAMES -------------------- */
+    @keyframes bloom {
+      from { transform: scale(.06, .04) rotate(-6deg); opacity: .1; }
+      to   { transform: scale(1, 1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes stemBreeze {
+      from { transform: rotate(-1.1deg); }
+      to   { transform: rotate(1.3deg); }
+    }
+    @keyframes flowerSway {
+      from { transform: rotate(-2.8deg); }
+      to   { transform: rotate(2.8deg); }
+    }
+    @keyframes leafSway {
+      from { transform: rotate(-4.5deg) skewX(-1deg); }
+      to   { transform: rotate(4.5deg) skewX(1deg); }
+    }
+    @keyframes stamenBreathe {
+      from { transform: scale(.96) rotate(-1.5deg); }
+      to   { transform: scale(1.04) rotate(1.5deg); }
+    }
+    @keyframes budBreath {
+      from { transform: scale(.97) rotate(-1.5deg); }
+      to   { transform: scale(1.03) rotate(1.5deg); }
+    }
+    @keyframes grassSway {
+      from { transform: skewX(-4deg); }
+      to   { transform: skewX(4deg); }
+    }
+    @keyframes fireflyFloat {
+      from { opacity: .18; transform: translate(0px, 0px) scale(.65); }
+      to   { opacity: .95; transform: translate(6px, -10px) scale(1.25); }
+    }
+
+    @media (max-width: 600px) {
+      .intro { top: 20px; }
+      .intro p { letter-spacing: .12em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <h1>Who needs <span>FLOWERS?</span><br>When you can CODE them.</h1>
+    <p>Blooming in the twilight valley</p>
+  </header>
+
+  <main class="scene" aria-label="Animated pink lilies in a twilight mountain meadow">
+    <svg id="garden" viewBox="0 0 800 680" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="sceneTitle">
+      <title id="sceneTitle">Shiny fibrous pink Stargazer lilies blooming in a twilight mountain valley</title>
+      <defs>
+        <!-- Sky & Landscape Gradients -->
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#070a18"/>
+          <stop offset="38%" stop-color="#141833"/>
+          <stop offset="68%" stop-color="#2e1d3b"/>
+          <stop offset="88%" stop-color="#592946"/>
+          <stop offset="100%" stop-color="#1b1829"/>
+        </linearGradient>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff4db" stop-opacity=".95"/>
+          <stop offset="22%" stop-color="#ffd5a6" stop-opacity=".45"/>
+          <stop offset="60%" stop-color="#c95b88" stop-opacity=".14"/>
+          <stop offset="100%" stop-color="#c95b88" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="farMountainGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#271f3d"/>
+          <stop offset="100%" stop-color="#121426"/>
+        </linearGradient>
+        <linearGradient id="midHillGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#142329"/>
+          <stop offset="100%" stop-color="#091117"/>
+        </linearGradient>
+        <linearGradient id="valleyMist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f7b2c9" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#e89ab8" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#0b1219" stop-opacity=".85"/>
+        </linearGradient>
+
+        <!-- Botanical Petal Gradients (Lime throat -> Vibrant Magenta -> Silky Pale Rim) -->
+        <radialGradient id="petalOuterGrad" cx="50%" cy="88%" r="92%" fx="50%" fy="92%">
+          <stop offset="0%" stop-color="#a8cf45"/>
+          <stop offset="18%" stop-color="#d8866c"/>
+          <stop offset="46%" stop-color="#e82a73"/>
+          <stop offset="82%" stop-color="#b81754"/>
+          <stop offset="100%" stop-color="#f5a3c4"/>
+        </radialGradient>
+        <radialGradient id="petalInnerGrad" cx="50%" cy="90%" r="92%" fx="50%" fy="94%">
+          <stop offset="0%" stop-color="#b9df52"/>
+          <stop offset="20%" stop-color="#f09278"/>
+          <stop offset="48%" stop-color="#ff3b84"/>
+          <stop offset="84%" stop-color="#cf1b60"/>
+          <stop offset="100%" stop-color="#ffd1e4"/>
+        </radialGradient>
+        <linearGradient id="petalGlossGrad" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".52"/>
+          <stop offset="32%" stop-color="#ffd6e8" stop-opacity=".22"/>
+          <stop offset="65%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#ff9ec7" stop-opacity=".28"/>
+        </linearGradient>
+        <linearGradient id="midribGrad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#b8e354"/>
+          <stop offset="45%" stop-color="#ff94bd"/>
+          <stop offset="100%" stop-color="#ffe3ef"/>
+        </linearGradient>
+
+        <!-- Stems, Leaves & Stamens -->
+        <linearGradient id="stemGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#143d24"/>
+          <stop offset="45%" stop-color="#4e8c44"/>
+          <stop offset="100%" stop-color="#133320"/>
+        </linearGradient>
+        <linearGradient id="leafGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#8ab852"/>
+          <stop offset="45%" stop-color="#35733a"/>
+          <stop offset="100%" stop-color="#123623"/>
+        </linearGradient>
+        <linearGradient id="leafGloss" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#e5ffbd" stop-opacity=".35"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity=".06"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="budGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f5d57a"/>
+          <stop offset="42%" stop-color="#88a847"/>
+          <stop offset="100%" stop-color="#27522c"/>
+        </linearGradient>
+        <linearGradient id="stamenGrad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#98c949"/>
+          <stop offset="55%" stop-color="#e6db6e"/>
+          <stop offset="100%" stop-color="#ff9ec2"/>
+        </linearGradient>
+        <radialGradient id="antherGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffcf54"/>
+          <stop offset="55%" stop-color="#cc5214"/>
+          <stop offset="100%" stop-color="#6e2206"/>
+        </radialGradient>
+
+        <!-- Filters -->
+        <filter id="petalSheen" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
+          <feSpecularLighting in="blur" surfaceScale="3.5" specularConstant=".75" specularExponent="22" lighting-color="#ffd9eb" result="spec">
+            <fePointLight x="320" y="140" z="180"/>
+          </feSpecularLighting>
+          <feComposite in="spec" in2="SourceAlpha" operator="in" result="specOut"/>
+          <feMerge>
+            <feMergeNode in="SourceGraphic"/>
+            <feMergeNode in="specOut"/>
+          </feMerge>
+        </filter>
+        <filter id="fireflyGlow" x="-120%" y="-120%" width="340%" height="340%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- Natural Ruffled Lily Petal Shape -->
+        <path id="petalOutline" d="M0 0
+          C-16 -22 -34 -52 -31 -82
+          C-29 -98 -22 -114 -11 -127
+          C-4 -136 4 -136 11 -127
+          C22 -114 29 -98 31 -82
+          C34 -52 16 -22 0 0 Z"/>
+
+        <!-- Reusable Full Petal Assembly with Gloss, Fibrous Veins, Edge Cilia & Spots -->
+        <g id="naturalPetalOuter">
+          <use href="#petalOutline" class="petal-base-outer" filter="url(#petalSheen)"/>
+          <path class="petal-gloss" d="M-2 -12 C-18 -40 -22 -76 -6 -116 C2 -95 4 -55 -2 -12 Z"/>
+          <!-- Central raised rib & longitudinal organic fibers -->
+          <path class="petal-midrib" d="M0 -4 Q-1 -68 0 -128"/>
+          <path class="petal-fibers" d="
+            M-4 -16 C-14 -46 -17 -78 -8 -114
+            M4 -16 C14 -46 17 -78 8 -114
+            M-8 -28 C-21 -54 -23 -82 -12 -110
+            M8 -28 C21 -54 23 -82 12 -110
+            M-11 -44 C-25 -64 -26 -86 -16 -104
+            M11 -44 C25 -64 26 -86 16 -104"/>
+          <!-- Tiny fibrous hairs (cilia) along petal margins -->
+          <path class="petal-cilia" d="
+            M-24 -46 L-29 -49 M-29 -62 L-35 -65 M-31 -78 L-37 -80 M-28 -94 L-33 -97 M-21 -110 L-25 -114
+            M24 -46 L29 -49 M29 -62 L35 -65 M31 -78 L37 -80 M28 -94 L33 -97 M21 -110 L25 -114"/>
+          <!-- Natural Stargazer speckles -->
+          <g class="petal-spots">
+            <circle cx="-6" cy="-42" r="1.9"/><circle cx="7" cy="-46" r="2.1"/>
+            <circle cx="-12" cy="-58" r="2.3"/><circle cx="11" cy="-61" r="1.8"/>
+            <circle cx="-5" cy="-70" r="2.5"/><circle cx="6" cy="-74" r="2.2"/>
+            <circle cx="-15" cy="-78" r="1.7"/><circle cx="15" cy="-81" r="2.0"/>
+            <circle cx="-8" cy="-89" r="2.1"/><circle cx="9" cy="-93" r="1.8"/>
+            <circle cx="-3" cy="-102" r="1.5"/><circle cx="4" cy="-105" r="1.4"/>
+          </g>
+        </g>
+
+        <g id="naturalPetalInner">
+          <use href="#petalOutline" class="petal-base-inner" filter="url(#petalSheen)"/>
+          <path class="petal-gloss" d="M-1 -10 C-17 -38 -20 -75 -4 -118 C4 -92 5 -52 -1 -10 Z"/>
+          <path class="petal-midrib" d="M0 -4 Q1 -68 0 -129"/>
+          <path class="petal-fibers" d="
+            M-4 -16 C-14 -46 -17 -78 -8 -114
+            M4 -16 C14 -46 17 -78 8 -114
+            M-8 -28 C-21 -54 -23 -82 -12 -110
+            M8 -28 C21 -54 23 -82 12 -110"/>
+          <path class="petal-cilia" d="
+            M-25 -48 L-30 -51 M-30 -64 L-36 -67 M-31 -80 L-37 -82 M-27 -96 L-32 -99 M-19 -112 L-23 -116
+            M25 -48 L30 -51 M30 -64 L36 -67 M31 -80 L37 -82 M27 -96 L32 -99 M19 -112 L23 -116"/>
+          <g class="petal-spots">
+            <circle cx="-7" cy="-44" r="2.0"/><circle cx="6" cy="-49" r="2.2"/>
+            <circle cx="-11" cy="-63" r="2.4"/><circle cx="12" cy="-66" r="1.9"/>
+            <circle cx="-4" cy="-76" r="2.3"/><circle cx="7" cy="-80" r="2.1"/>
+            <circle cx="-14" cy="-86" r="1.6"/><circle cx="13" cy="-89" r="1.9"/>
+            <circle cx="-6" cy="-98" r="1.7"/><circle cx="5" cy="-101" r="1.5"/>
+          </g>
+        </g>
+
+        <!-- 6 Overlapping Tepals (3 Outer Sepals + 3 Inner Petals) -->
+        <g id="sixPetals">
+          <g class="petal-wrap" transform="rotate(0)"><use href="#naturalPetalOuter" class="petal"/></g>
+          <g class="petal-wrap" transform="rotate(120)"><use href="#naturalPetalOuter" class="petal"/></g>
+          <g class="petal-wrap" transform="rotate(240)"><use href="#naturalPetalOuter" class="petal"/></g>
+          <g class="petal-wrap" transform="rotate(60) scale(0.95)"><use href="#naturalPetalInner" class="petal"/></g>
+          <g class="petal-wrap" transform="rotate(180) scale(0.95)"><use href="#naturalPetalInner" class="petal"/></g>
+          <g class="petal-wrap" transform="rotate(300) scale(0.95)"><use href="#naturalPetalInner" class="petal"/></g>
+        </g>
+
+        <!-- Protruding Stamens, Golden-Rust Anthers, Central Pistil & Fine Throat Filaments -->
+        <g id="lilyCenter" class="stamen-group">
+          <!-- Fine fuzzy nectar-guide hairs radiating from the throat -->
+          <g stroke="#d8f279" stroke-width="1" opacity=".7" stroke-linecap="round">
+            <line x1="0" y1="0" x2="-12" y2="-22"/>
+            <line x1="0" y1="0" x2="14" y2="-20"/>
+            <line x1="0" y1="0" x2="-21" y2="-6"/>
+            <line x1="0" y1="0" x2="21" y2="-5"/>
+            <line x1="0" y1="0" x2="-14" y2="17"/>
+            <line x1="0" y1="0" x2="15" y2="16"/>
+          </g>
+          <!-- 6 arching stamen filaments -->
+          <g class="stamen">
+            <path d="M0 0 Q-16 -46 -54 -68"/>
+            <path d="M0 0 Q15 -50 48 -76"/>
+            <path d="M0 0 Q-34 -24 -74 -22"/>
+            <path d="M0 0 Q33 -22 72 -24"/>
+            <path d="M0 0 Q-22 28 -48 54"/>
+            <path d="M0 0 Q24 26 52 50"/>
+          </g>
+          <!-- Central curved pistil & three-lobed stigma -->
+          <path class="pistil" d="M0 0 Q-4 -48 -8 -90"/>
+          <g transform="translate(-8 -90)">
+            <circle cx="-2.5" cy="-2" r="3.2" fill="#78a832"/>
+            <circle cx="2.5" cy="-2" r="3.2" fill="#88ba3c"/>
+            <circle cx="0" cy="2" r="3.2" fill="#6b962b"/>
+          </g>
+          <!-- Pollen-heavy anthers -->
+          <g class="anther">
+            <ellipse cx="-54" cy="-68" rx="4.5" ry="9.5" transform="rotate(-38 -54 -68)"/>
+            <ellipse cx="48" cy="-76" rx="4.5" ry="9.5" transform="rotate(36 48 -76)"/>
+            <ellipse cx="-74" cy="-22" rx="4.5" ry="9.5" transform="rotate(-78 -74 -22)"/>
+            <ellipse cx="72" cy="-24" rx="4.5" ry="9.5" transform="rotate(76 72 -24)"/>
+            <ellipse cx="-48" cy="54" rx="4.5" ry="9.5" transform="rotate(-135 -48 54)"/>
+            <ellipse cx="52" cy="50" rx="4.5" ry="9.5" transform="rotate(135 52 50)"/>
+          </g>
+          <!-- Bright pollen highlights -->
+          <g class="pollen-dust">
+            <circle cx="-55" cy="-69" r="1.6"/><circle cx="49" cy="-77" r="1.6"/>
+            <circle cx="-75" cy="-23" r="1.6"/><circle cx="73" cy="-25" r="1.6"/>
+            <circle cx="-49" cy="55" r="1.6"/><circle cx="53" cy="51" r="1.6"/>
+          </g>
+          <!-- Lime-green ovary / throat core -->
+          <circle r="11" fill="#8ab83e"/>
+          <circle r="6" fill="#d4eb78" opacity=".8"/>
+        </g>
+      </defs>
+
+      <!-- ==================== 1. TWILIGHT LANDSCAPE BACKDROP ==================== -->
+      <g id="landscape">
+        <!-- Sky -->
+        <rect width="800" height="680" fill="url(#skyGrad)"/>
+
+        <!-- Distant stars -->
+        <g fill="#fff6e8" opacity=".65">
+          <circle cx="95" cy="75" r="1.1"/><circle cx="185" cy="48" r="1.4"/>
+          <circle cx="290" cy="92" r="1.0"/><circle cx="520" cy="60" r="1.3"/>
+          <circle cx="645" cy="88" r="1.5"/><circle cx="725" cy="130" r="1.1"/>
+          <circle cx="140" cy="145" r="1.0"/><circle cx="690" cy="52" r="1.2"/>
+        </g>
+
+        <!-- Luminous Twilight Moon / Horizon Glow -->
+        <circle cx="615" cy="235" r="165" fill="url(#moonGlow)"/>
+        <circle cx="615" cy="235" r="24" fill="#fff6e0" opacity=".88"/>
+
+        <!-- Distant Mountain Range -->
+        <path fill="url(#farMountainGrad)" d="
+          M0 445
+          L85 355 L165 395 L265 315 L360 375 L465 295 L565 360 L665 305 L755 365 L800 345
+          L800 680 L0 680 Z"/>
+
+        <!-- Soft Valley Mist Layer -->
+        <rect x="0" y="340" width="800" height="240" fill="url(#valleyMist)"/>
+
+        <!-- Midground Rolling Hills -->
+        <path fill="url(#midHillGrad)" d="
+          M0 485
+          Q160 420 330 475
+          T640 450
+          Q730 440 800 465
+          L800 680 L0 680 Z"/>
+
+        <!-- Foreground Dark Meadow Slope -->
+        <path fill="#070d12" d="
+          M0 555
+          Q220 515 430 555
+          T800 535
+          L800 680 L0 680 Z"/>
+
+        <!-- Swaying Meadow Grass & Wildflowers Silhouettes -->
+        <g fill="#0c181d">
+          <path class="meadow-blade" d="M45 680 Q52 605 38 565 Q58 605 62 680 Z"/>
+          <path class="meadow-blade" style="animation-delay:-1.2s" d="M75 680 Q88 595 104 555 Q95 605 92 680 Z"/>
+          <path class="meadow-blade" style="animation-delay:-2.1s" d="M135 680 Q125 615 112 580 Q135 615 150 680 Z"/>
+          <path class="meadow-blade" style="animation-delay:-0.7s" d="M645 680 Q658 595 675 552 Q668 605 662 680 Z"/>
+          <path class="meadow-blade" style="animation-delay:-1.8s" d="M695 680 Q682 610 668 575 Q692 612 710 680 Z"/>
+          <path class="meadow-blade" style="animation-delay:-2.9s" d="M745 680 Q758 600 774 560 Q766 608 760 680 Z"/>
+        </g>
+      </g>
+
+      <!-- ==================== 2. LILY PLANT & BLOOMS ==================== -->
+      <g class="stem-group">
+        <!-- Main Stems with Specular Rim Highlights -->
+        <path class="stem" stroke-width="9.5" d="M400 675 C382 545 352 415 235 255"/>
+        <path class="stem-highlight" d="M397 675 C379 545 349 415 232 255"/>
+
+        <path class="stem" stroke-width="9" d="M400 675 C425 535 478 415 558 300"/>
+        <path class="stem-highlight" d="M397 675 C422 535 475 415 555 300"/>
+
+        <path class="stem" stroke-width="8" d="M400 675 C395 560 405 475 405 420"/>
+        <path class="stem-highlight" d="M398 675 C393 560 403 475 403 420"/>
+
+        <!-- Bud stem -->
+        <path class="stem" stroke-width="5.5" d="M492 395 C518 335 538 285 555 242"/>
+
+        <!-- Animated Glossy Leaves -->
+        <g class="leaf-wrap l1">
+          <path class="leaf" d="M372 520 C282 435 198 442 188 472 C236 536 316 544 372 520Z"/>
+          <path class="leaf-gloss" d="M360 515 C285 448 214 452 198 472 C245 495 310 512 360 515Z"/>
+          <path class="leaf-vein" d="M198 473 Q282 495 368 519"/>
+        </g>
+
+        <g class="leaf-wrap l2">
+          <path class="leaf" d="M432 542 C510 450 592 442 615 470 C584 532 506 556 432 542Z"/>
+          <path class="leaf-gloss" d="M442 536 C512 462 582 454 604 472 C558 498 495 524 442 536Z"/>
+          <path class="leaf-vein" d="M606 471 Q520 500 436 541"/>
+        </g>
+
+        <g class="leaf-wrap l3">
+          <path class="leaf" d="M386 595 C315 548 265 558 260 582 C302 620 348 620 386 595Z"/>
+          <path class="leaf-gloss" d="M378 591 C318 556 276 564 268 581 C308 596 346 598 378 591Z"/>
+          <path class="leaf-vein" d="M268 582 Q328 588 384 595"/>
+        </g>
+
+        <g class="leaf-wrap l4">
+          <path class="leaf" d="M420 458 C475 408 525 412 532 432 C504 472 462 478 420 458Z"/>
+          <path class="leaf-gloss" d="M428 454 C476 416 516 420 524 433 C492 452 458 458 428 454Z"/>
+          <path class="leaf-vein" d="M525 433 Q472 450 424 458"/>
+        </g>
+
+        <g class="leaf-wrap l5">
+          <path class="leaf" d="M348 405 C284 352 228 358 220 380 C256 422 308 426 348 405Z"/>
+          <path class="leaf-gloss" d="M340 401 C286 360 238 364 228 380 C264 398 306 404 340 401Z"/>
+          <path class="leaf-vein" d="M228 381 Q288 394 345 405"/>
+        </g>
+
+        <!-- Upper-Right Closed Lily Bud -->
+        <g transform="translate(555 242) rotate(14)">
+          <g class="bud-wrap">
+            <path class="bud" d="M0 0 C-34 -44 -22 -110 0 -132 C26 -106 38 -44 0 0Z"/>
+            <path d="M0 -6 Q-6 -68 0 -126" fill="none" stroke="#dce896" stroke-width="1.8" opacity=".75"/>
+            <path d="M2 -6 Q10 -64 2 -122" fill="none" stroke="#3c6b35" stroke-width="1.4" opacity=".65"/>
+          </g>
+        </g>
+
+        <!-- Flower 1: Upper-Left Stargazer Lily -->
+        <g transform="translate(235 255) scale(.92)">
+          <g class="flower-sway">
+            <use href="#sixPetals"/>
+            <use href="#lilyCenter"/>
+          </g>
+        </g>
+
+        <!-- Flower 2: Upper-Right Stargazer Lily -->
+        <g transform="translate(558 300) scale(.96) rotate(18)">
+          <g class="flower-sway middle">
+            <use href="#sixPetals"/>
+            <use href="#lilyCenter"/>
+          </g>
+        </g>
+
+        <!-- Flower 3: Lower-Center Stargazer Lily -->
+        <g transform="translate(405 420) scale(.78) rotate(-12)">
+          <g class="flower-sway bottom">
+            <use href="#sixPetals"/>
+            <use href="#lilyCenter"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </main>
+
+  <div class="controls">
+    <button id="replayButton" type="button">↻ Replay bloom</button>
+    <span class="hint">Click a flower or button to re-bloom</span>
+  </div>
+
+  <script>
+    const replayButton = document.getElementById("replayButton");
+
+    function triggerBloom(container = document) {
+      const petals = container.querySelectorAll(".petal");
+      petals.forEach((petal) => {
+        petal.style.animation = "none";
+        void petal.getBoundingClientRect();
+        petal.style.animation = "";
+      });
+    }
+
+    replayButton.addEventListener("click", () => triggerBloom());
+
+    // Click any individual lily to watch it re-bloom
+    document.querySelectorAll(".flower-sway").forEach((flower) => {
+      flower.addEventListener("click", () => triggerBloom(flower));
+    });
+
+    // Populate drifting fireflies across the twilight meadow
+    const svg = document.getElementById("garden");
+    for (let i = 0; i < 28; i++) {
+      const firefly = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      firefly.setAttribute("class", "firefly");
+      firefly.setAttribute("cx", 40 + Math.random() * 720);
+      firefly.setAttribute("cy", 140 + Math.random() * 490);
+      firefly.setAttribute("r", 1.2 + Math.random() * 2.1);
+      firefly.style.animationDuration = `${2.6 + Math.random() * 3.4}s`;
+      firefly.style.animationDelay = `${Math.random() * 3}s`;
+      svg.appendChild(firefly);
+    }
+  </script>
+</body>
+</html>
